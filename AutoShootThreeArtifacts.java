@@ -1,14 +1,15 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.follower.Follower;
-import com.pedropathing.localization.Pose;
-import com.pedropathing.pathgen.BezierCurve;
-import com.pedropathing.pathgen.BezierLine;
-import com.pedropathing.pathgen.PathChain;
-import com.pedropathing.pathgen.Point;
+import com.pedropathing.geometry.BezierCurve;
+import com.pedropathing.geometry.BezierLine;
+import com.pedropathing.geometry.Pose;
+import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 /**
  * Autônomo: sai colado no gol azul -> anda pra trás -> vira e coleta 3 artefatos
@@ -20,7 +21,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
  * Heading em radianos, por isso o Math.toRadians(graus).
  */
 @Autonomous(name = "Auto_3Artifact_Shoot")
-public class AutoShootThreeArtifacts extends LinearOpMode {
+public class TesteAutoBLUETOWER extends LinearOpMode {
 
     private Follower follower;
     private DcMotorEx shooter;
@@ -60,7 +61,7 @@ public class AutoShootThreeArtifacts extends LinearOpMode {
     @Override
     public void runOpMode() {
 
-        follower = new Follower(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
         follower.setStartingPose(startPose);
 
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
@@ -126,24 +127,20 @@ public class AutoShootThreeArtifacts extends LinearOpMode {
 
         // Fase 1: reto pra trás, SEM girar (heading constante = mesmo de saída)
         backUp = follower.pathBuilder()
-                .addPath(new BezierLine(new Point(startPose), new Point(backPose)))
+                .addPath(new BezierLine(startPose, backPose))
                 .setConstantHeadingInterpolation(startPose.getHeading())
                 .build();
 
         // Fase 2: curva em S passando pelos 3 artefatos, girando ENQUANTO anda
         // (heading interpola do heading de saída até o heading de coleta)
         turnAndCollect = follower.pathBuilder()
-                .addPath(new BezierCurve(
-                        new Point(backPose),
-                        new Point(artifact1),
-                        new Point(artifact2),
-                        new Point(artifact3)))
+                .addPath(new BezierCurve(backPose, artifact1, artifact2, artifact3))
                 .setLinearHeadingInterpolation(startPose.getHeading(), collectHeading)
                 .build();
 
         // Fase 3: até a linha de lançamento, terminando de frente pro gol
         driveToShoot = follower.pathBuilder()
-                .addPath(new BezierLine(new Point(artifact3), new Point(shootPose)))
+                .addPath(new BezierLine(artifact3, shootPose))
                 .setLinearHeadingInterpolation(collectHeading, shootPose.getHeading())
                 .build();
     }
